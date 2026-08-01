@@ -1,0 +1,116 @@
+CREATE TABLE public.app_user (
+    id integer NOT NULL,
+    employee_id integer,
+    login character varying(50) NOT NULL,
+    password_hash character varying(255) NOT NULL,
+    role_id integer NOT NULL,
+    is_active boolean DEFAULT true
+)
+CREATE TABLE public.audit_log (
+    id integer NOT NULL,
+    table_name character varying(50) NOT NULL,
+    record_id integer NOT NULL,
+    action_type character varying(10) NOT NULL,
+    old_data jsonb,
+    new_data jsonb,
+    db_user character varying(50) DEFAULT CURRENT_USER,
+    changed_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP
+)
+CREATE TABLE public.batch (
+    id integer NOT NULL,
+    part_id integer NOT NULL,
+    quantity integer NOT NULL,
+    cost_price numeric(10,2) NOT NULL,
+    receipt_date date DEFAULT CURRENT_DATE,
+    CONSTRAINT batch_quantity_check CHECK ((quantity >= 0))
+)
+CREATE TABLE public.car (
+    id integer NOT NULL,
+    client_id integer NOT NULL,
+    vin_code character varying(17) NOT NULL,
+    production_year integer,
+    car_model_id integer,
+    is_active boolean DEFAULT true,
+    CONSTRAINT car_production_year_check CHECK ((production_year > 1900))
+)
+CREATE TABLE public.car_model (
+    id integer NOT NULL,
+    brand character varying(50) NOT NULL,
+    model character varying(50) NOT NULL
+)
+CREATE TABLE public.client (
+    id integer NOT NULL,
+    phone character varying(20) NOT NULL,
+    vip_status boolean DEFAULT false,
+    last_name character varying(50),
+    first_name character varying(50),
+    middle_name character varying(50),
+    is_active boolean DEFAULT true
+)
+CREATE TABLE public.deficit_log (
+    id integer NOT NULL,
+    part_id integer NOT NULL,
+    current_quantity integer NOT NULL,
+    critical_level integer NOT NULL,
+    logged_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP
+)
+CREATE TABLE public.employee (
+    id integer NOT NULL,
+    "position" character varying(50) NOT NULL,
+    plan_hours numeric(5,2) DEFAULT 0,
+    last_name character varying(50),
+    first_name character varying(50),
+    middle_name character varying(50),
+    is_active boolean DEFAULT true
+)
+CREATE TABLE public.order_part (
+    id integer NOT NULL,
+    order_id integer NOT NULL,
+    batch_id integer NOT NULL,
+    quantity integer NOT NULL,
+    current_price numeric(10,2) NOT NULL,
+    CONSTRAINT order_part_quantity_check CHECK ((quantity > 0))
+)
+CREATE TABLE public.order_service (
+    id integer NOT NULL,
+    order_id integer NOT NULL,
+    service_id integer NOT NULL,
+    mechanic_id integer,
+    fact_hours numeric(5,2),
+    current_price numeric(10,2) NOT NULL
+)
+CREATE TABLE public.part (
+    id integer NOT NULL,
+    name character varying(150) NOT NULL,
+    article character varying(50) NOT NULL,
+    min_critical_level integer DEFAULT 5,
+    is_active boolean DEFAULT true
+)
+CREATE TABLE public.payment (
+    id integer NOT NULL,
+    order_id integer NOT NULL,
+    amount numeric(12,2) NOT NULL,
+    payment_method character varying(50),
+    payment_date timestamp without time zone DEFAULT CURRENT_TIMESTAMP
+)
+CREATE TABLE public.role (
+    id integer NOT NULL,
+    role_name character varying(50) NOT NULL
+)
+CREATE TABLE public.service_catalog (
+    id integer NOT NULL,
+    name character varying(200) NOT NULL,
+    standard_hours numeric(5,2) NOT NULL,
+    price numeric(10,2) NOT NULL,
+    is_active boolean DEFAULT true
+)
+CREATE TABLE public.service_order (
+    id integer NOT NULL,
+    car_id integer NOT NULL,
+    manager_id integer NOT NULL,
+    status character varying(30) DEFAULT 'Ð§ÐµÑÐ½ÐµÑÐºÐ°'::character varying,
+    total_amount numeric(12,2) DEFAULT 0,
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    mileage integer DEFAULT 0,
+    is_active boolean DEFAULT true
+)

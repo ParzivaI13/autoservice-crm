@@ -1,0 +1,27 @@
+# Go
+autoservice-crm/.env
+autoservice-crm/check_roles.go
+autoservice-crm/docs/
+
+# Node
+autoservice-client/node_modules/
+autoservice-client/dist/
+
+# SQL backups & seed dumps
+backup_*
+*.sql
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Assistant & Skills meta
+.gemini/
+ste-writing-skill.md
+.antigravityrules
