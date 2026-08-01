@@ -8,7 +8,15 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// GetEmployeesHandler returns all active employees.
+// GetEmployeesHandler godoc
+// @Summary      List employees
+// @Description  Returns a list of all active employees.
+// @Tags         Employees
+// @Security     BearerAuth
+// @Produce      json
+// @Success      200 {array} models.Employee
+// @Failure      500 {object} map[string]string "Internal server error"
+// @Router       /employees [get]
 func GetEmployeesHandler(c *gin.Context) {
 	employees, err := repository.GetAllEmployees()
 	if err != nil {

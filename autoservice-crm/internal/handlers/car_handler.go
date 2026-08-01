@@ -9,7 +9,18 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// CreateCarHandler creates a new car for a client.
+// CreateCarHandler godoc
+// @Summary      Create car
+// @Description  Creates a new car associated with a client.
+// @Tags         Cars
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        request body models.CreateCarRequest true "Car Details"
+// @Success      201 {object} map[string]interface{} "Car created with ID"
+// @Failure      400 {object} map[string]string "Invalid input or missing fields"
+// @Failure      500 {object} map[string]string "Internal server error"
+// @Router       /cars [post]
 func CreateCarHandler(c *gin.Context) {
 	var req models.CreateCarRequest
 	if err := c.ShouldBindJSON(&req); err != nil {

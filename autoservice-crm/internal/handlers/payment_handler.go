@@ -14,7 +14,18 @@ import (
 	"github.com/stripe/stripe-go/v81/checkout/session"
 )
 
-// PayWithCash records a cash payment for an order.
+// PayWithCash godoc
+// @Summary      Process cash payment
+// @Description  Records a cash payment for an order and marks the order status as completed.
+// @Tags         Payments
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id path int true "Order ID"
+// @Success      200 {object} map[string]string "Payment successful"
+// @Failure      400 {object} map[string]string "Invalid ID or already paid"
+// @Failure      404 {object} map[string]string "Order not found"
+// @Failure      500 {object} map[string]string "Internal server error"
+// @Router       /orders/{id}/pay/cash [post]
 func PayWithCash(c *gin.Context) {
 	orderIDStr := c.Param("id")
 	orderID, err := strconv.Atoi(orderIDStr)
@@ -47,7 +58,18 @@ func PayWithCash(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Payment successful"})
 }
 
-// CreateStripeCheckout creates a Stripe Checkout session for an order.
+// CreateStripeCheckout godoc
+// @Summary      Create Stripe Checkout session
+// @Description  Generates a Stripe Checkout session URL for card payment.
+// @Tags         Payments
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id path int true "Order ID"
+// @Success      200 {object} map[string]string "Returns Checkout session URL"
+// @Failure      400 {object} map[string]string "Invalid ID or already paid"
+// @Failure      404 {object} map[string]string "Order not found"
+// @Failure      500 {object} map[string]string "Failed to create Stripe session"
+// @Router       /orders/{id}/pay/stripe [post]
 func CreateStripeCheckout(c *gin.Context) {
 	orderIDStr := c.Param("id")
 	orderID, err := strconv.Atoi(orderIDStr)
@@ -106,7 +128,18 @@ func CreateStripeCheckout(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"url": s.URL})
 }
 
-// VerifyStripePayment checks whether a Stripe session was paid.
+// VerifyStripePayment godoc
+// @Summary      Verify Stripe payment
+// @Description  Verifies Stripe checkout session status and marks order as paid if successful.
+// @Tags         Payments
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id         path  int    true "Order ID"
+// @Param        session_id query string true "Stripe Checkout Session ID"
+// @Success      200 {object} map[string]string "Payment confirmed"
+// @Failure      400 {object} map[string]string "Invalid params or payment not completed"
+// @Failure      500 {object} map[string]string "Failed to verify session"
+// @Router       /orders/{id}/pay/verify-stripe [post]
 func VerifyStripePayment(c *gin.Context) {
 	orderIDStr := c.Param("id")
 	orderID, err := strconv.Atoi(orderIDStr)

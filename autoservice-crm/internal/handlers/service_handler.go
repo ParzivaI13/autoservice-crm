@@ -11,7 +11,18 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// GetServicesHandler returns the service catalog with pagination and search.
+// GetServicesHandler godoc
+// @Summary      List services catalog
+// @Description  Returns paginated list of catalog services.
+// @Tags         Services
+// @Security     BearerAuth
+// @Produce      json
+// @Param        page   query int    false "Page number" default(1)
+// @Param        size   query int    false "Page size"   default(10)
+// @Param        search query string false "Filter by service name"
+// @Success      200 {object} models.PaginatedResponse
+// @Failure      500 {object} map[string]string "Internal server error"
+// @Router       /services [get]
 func GetServicesHandler(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	size, _ := strconv.Atoi(c.DefaultQuery("size", "10"))
@@ -33,7 +44,18 @@ func GetServicesHandler(c *gin.Context) {
 	c.JSON(http.StatusOK, resp)
 }
 
-// CreateServiceHandler adds a new service to the catalog.
+// CreateServiceHandler godoc
+// @Summary      Create service
+// @Description  Adds a new service to the catalog.
+// @Tags         Services
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        request body models.CreateServiceRequest true "Service Details"
+// @Success      201 {object} map[string]interface{} "Service created with ID"
+// @Failure      400 {object} map[string]string "Invalid request data"
+// @Failure      500 {object} map[string]string "Internal server error"
+// @Router       /services [post]
 func CreateServiceHandler(c *gin.Context) {
 	var req models.CreateServiceRequest
 	if err := c.ShouldBindJSON(&req); err != nil {

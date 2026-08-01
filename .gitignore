@@ -1,7 +1,6 @@
 # Go
 autoservice-crm/.env
 autoservice-crm/check_roles.go
-autoservice-crm/docs/
 
 # Node
 autoservice-client/node_modules/

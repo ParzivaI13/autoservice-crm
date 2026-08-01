@@ -1,0 +1,1180 @@
+basePath: /api
+definitions:
+  models.ArrivalRequest:
+    properties:
+      article:
+        type: string
+      cost_price:
+        type: number
+      name:
+        type: string
+      quantity:
+        type: integer
+    type: object
+  models.AuditLog:
+    properties:
+      action_type:
+        type: string
+      changed_at:
+        type: string
+      db_user:
+        type: string
+      id:
+        type: integer
+      new_data:
+        type: string
+      old_data:
+        type: string
+      record_id:
+        type: integer
+      table_name:
+        type: string
+    type: object
+  models.CreateCarRequest:
+    properties:
+      brand:
+        type: string
+      client_id:
+        type: integer
+      model:
+        type: string
+      production_year:
+        type: integer
+      vin_code:
+        type: string
+    type: object
+  models.CreateClientRequest:
+    properties:
+      full_name:
+        type: string
+      phone:
+        type: string
+    type: object
+  models.CreateOrderRequest:
+    properties:
+      car_id:
+        type: integer
+      manager_id:
+        type: integer
+      mileage:
+        type: integer
+      parts:
+        items:
+          $ref: '#/definitions/models.OrderPartItem'
+        type: array
+      services:
+        items:
+          $ref: '#/definitions/models.OrderService'
+        type: array
+      status:
+        type: string
+      total_amount:
+        type: number
+    type: object
+  models.CreateServiceRequest:
+    properties:
+      name:
+        type: string
+      price:
+        type: number
+      standard_hours:
+        type: number
+    type: object
+  models.DashboardMetrics:
+    properties:
+      active_orders:
+        type: integer
+      audit_logs:
+        items:
+          $ref: '#/definitions/models.AuditLog'
+        type: array
+      cars_in_repair:
+        type: integer
+      deficit_parts:
+        type: integer
+      mechanic_stats:
+        items:
+          $ref: '#/definitions/models.MechanicStat'
+        type: array
+      monthly_revenue:
+        type: number
+    type: object
+  models.Employee:
+    properties:
+      full_name:
+        type: string
+      id:
+        type: integer
+      position:
+        type: string
+    type: object
+  models.LoginRequest:
+    properties:
+      login:
+        type: string
+      password:
+        type: string
+    required:
+    - login
+    - password
+    type: object
+  models.MechanicStat:
+    properties:
+      mechanic_name:
+        type: string
+      orders_count:
+        type: integer
+      total_hours:
+        type: number
+    type: object
+  models.OrderDetail:
+    properties:
+      car_id:
+        type: integer
+      car_info:
+        type: string
+      car_plate:
+        type: string
+      client_id:
+        type: integer
+      client_name:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: integer
+      mileage:
+        type: integer
+      parts:
+        items:
+          $ref: '#/definitions/models.OrderDetailPart'
+        type: array
+      services:
+        items:
+          $ref: '#/definitions/models.OrderDetailService'
+        type: array
+      status:
+        type: string
+      total_amount:
+        type: number
+    type: object
+  models.OrderDetailPart:
+    properties:
+      article:
+        type: string
+      batch_id:
+        type: integer
+      name:
+        type: string
+      price:
+        type: number
+      qty:
+        type: integer
+    type: object
+  models.OrderDetailService:
+    properties:
+      fact_hours:
+        type: number
+      mechanic_id:
+        type: integer
+      mechanic_name:
+        type: string
+      name:
+        type: string
+      price:
+        type: number
+      service_id:
+        type: integer
+    type: object
+  models.OrderListItem:
+    properties:
+      car_info:
+        type: string
+      client_name:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: integer
+      mileage:
+        type: integer
+      status:
+        type: string
+      total_amount:
+        type: number
+    type: object
+  models.OrderPartItem:
+    properties:
+      batch_id:
+        type: integer
+      price:
+        type: number
+      qty:
+        type: integer
+    type: object
+  models.OrderService:
+    properties:
+      fact_hours:
+        type: number
+      mechanic_id:
+        type: integer
+      price:
+        type: number
+      service_id:
+        type: integer
+    type: object
+  models.PaginatedResponse:
+    properties:
+      data: {}
+      page:
+        type: integer
+      size:
+        type: integer
+      total:
+        type: integer
+    type: object
+  models.RegisterRequest:
+    properties:
+      employee_id:
+        type: integer
+      employee_name:
+        type: string
+      login:
+        type: string
+      password:
+        type: string
+      role_id:
+        type: integer
+    required:
+    - login
+    - password
+    - role_id
+    type: object
+  models.Role:
+    properties:
+      id:
+        type: integer
+      role_name:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact:
+    name: API Support
+    url: http://localhost:8080
+  description: RESTful API for AutoService CRM management system.
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: http://swagger.io/terms/
+  title: AutoService CRM API
+  version: "1.0"
+paths:
+  /audit-logs:
+    get:
+      description: Returns paginated table audit log entries.
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: size
+        type: integer
+      - description: Filter by table, action, or user
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.PaginatedResponse'
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: List audit logs
+      tags:
+      - Dashboard
+  /cars:
+    post:
+      consumes:
+      - application/json
+      description: Creates a new car associated with a client.
+      parameters:
+      - description: Car Details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateCarRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Car created with ID
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid input or missing fields
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create car
+      tags:
+      - Cars
+  /cars/{id}/history:
+    get:
+      description: Returns order history for a specific car.
+      parameters:
+      - description: Car ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.OrderListItem'
+            type: array
+        "400":
+          description: Invalid car ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get car order history
+      tags:
+      - Cars
+  /clients:
+    get:
+      description: Returns paginated list of clients with their cars.
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: size
+        type: integer
+      - description: Search query by name or phone
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.PaginatedResponse'
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: List clients
+      tags:
+      - Clients
+    post:
+      consumes:
+      - application/json
+      description: Creates a new client record.
+      parameters:
+      - description: Client Details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateClientRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Client created with ID
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create client
+      tags:
+      - Clients
+  /clients/{id}:
+    put:
+      consumes:
+      - application/json
+      description: Updates an existing client's details.
+      parameters:
+      - description: Client ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Updated Client Details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateClientRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Client updated
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid input or ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update client
+      tags:
+      - Clients
+  /dashboard:
+    get:
+      description: Returns aggregated business metrics, revenue, active orders, and
+        mechanic stats.
+      parameters:
+      - description: Filter start date (YYYY-MM-DD)
+        in: query
+        name: startDate
+        type: string
+      - description: Filter end date (YYYY-MM-DD)
+        in: query
+        name: endDate
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.DashboardMetrics'
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get dashboard metrics
+      tags:
+      - Dashboard
+  /employees:
+    get:
+      description: Returns a list of all active employees.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Employee'
+            type: array
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: List employees
+      tags:
+      - Employees
+  /inventory:
+    get:
+      description: Returns paginated list of stock inventory items.
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: size
+        type: integer
+      - description: Filter by article or name
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.PaginatedResponse'
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: List inventory
+      tags:
+      - Inventory
+  /inventory/arrival:
+    post:
+      consumes:
+      - application/json
+      description: Registers a new batch of parts received in inventory.
+      parameters:
+      - description: Stock Arrival Details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.ArrivalRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Arrival registered
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Register stock arrival
+      tags:
+      - Inventory
+  /login:
+    post:
+      consumes:
+      - application/json
+      description: Accepts user credentials and returns a JWT access token along with
+        the user role.
+      parameters:
+      - description: Login Credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Returns token and role
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Invalid credentials
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Account deactivated
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Authenticate user
+      tags:
+      - Auth
+  /orders:
+    get:
+      description: Returns paginated list of work orders with filtering and sorting.
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: size
+        type: integer
+      - description: Search query
+        in: query
+        name: search
+        type: string
+      - default: Усі
+        description: Status filter
+        in: query
+        name: status
+        type: string
+      - description: Start date (YYYY-MM-DD)
+        in: query
+        name: startDate
+        type: string
+      - description: End date (YYYY-MM-DD)
+        in: query
+        name: endDate
+        type: string
+      - description: Sort field (id, total_amount, status, client)
+        in: query
+        name: sortBy
+        type: string
+      - description: Sort direction (asc, desc)
+        in: query
+        name: sortOrder
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.PaginatedResponse'
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: List orders
+      tags:
+      - Orders
+    post:
+      consumes:
+      - application/json
+      description: Creates a new work order with services and parts.
+      parameters:
+      - description: Order Details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateOrderRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Order created with ID
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid request data
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create order
+      tags:
+      - Orders
+  /orders/{id}:
+    get:
+      description: Returns complete information for a specific work order.
+      parameters:
+      - description: Order ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.OrderDetail'
+        "400":
+          description: Invalid ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Order not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get order details
+      tags:
+      - Orders
+    put:
+      consumes:
+      - application/json
+      description: Updates an existing order's status, services, and parts.
+      parameters:
+      - description: Order ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Updated Order Details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateOrderRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Order updated
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid input or ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update order
+      tags:
+      - Orders
+  /orders/{id}/pay/cash:
+    post:
+      description: Records a cash payment for an order and marks the order status
+        as completed.
+      parameters:
+      - description: Order ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Payment successful
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid ID or already paid
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Order not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Process cash payment
+      tags:
+      - Payments
+  /orders/{id}/pay/stripe:
+    post:
+      description: Generates a Stripe Checkout session URL for card payment.
+      parameters:
+      - description: Order ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Returns Checkout session URL
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid ID or already paid
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Order not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Failed to create Stripe session
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create Stripe Checkout session
+      tags:
+      - Payments
+  /orders/{id}/pay/verify-stripe:
+    post:
+      description: Verifies Stripe checkout session status and marks order as paid
+        if successful.
+      parameters:
+      - description: Order ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Stripe Checkout Session ID
+        in: query
+        name: session_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Payment confirmed
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid params or payment not completed
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Failed to verify session
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Verify Stripe payment
+      tags:
+      - Payments
+  /roles:
+    get:
+      description: Returns all available user roles.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Role'
+            type: array
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: List roles
+      tags:
+      - Users
+  /services:
+    get:
+      description: Returns paginated list of catalog services.
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Page size
+        in: query
+        name: size
+        type: integer
+      - description: Filter by service name
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.PaginatedResponse'
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: List services catalog
+      tags:
+      - Services
+    post:
+      consumes:
+      - application/json
+      description: Adds a new service to the catalog.
+      parameters:
+      - description: Service Details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateServiceRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Service created with ID
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid request data
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create service
+      tags:
+      - Services
+  /users:
+    get:
+      description: Returns paginated list of system user accounts.
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: size
+        type: integer
+      - description: Search query by login
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.PaginatedResponse'
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: List users
+      tags:
+      - Users
+    post:
+      consumes:
+      - application/json
+      description: Creates a new user account (Admin or Manager required).
+      parameters:
+      - description: User Registration Details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: User created
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid request or role
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Forbidden role action
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Register user
+      tags:
+      - Users
+  /users/{id}:
+    delete:
+      description: Soft-deletes a user account (Admin only).
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User deleted
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Delete user
+      tags:
+      - Users
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

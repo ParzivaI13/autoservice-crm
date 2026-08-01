@@ -14,7 +14,18 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-// LoginHandler authenticates a user and returns a JWT token.
+// LoginHandler godoc
+// @Summary      Authenticate user
+// @Description  Accepts user credentials and returns a JWT access token along with the user role.
+// @Tags         Auth
+// @Accept       json
+// @Produce      json
+// @Param        request body models.LoginRequest true "Login Credentials"
+// @Success      200 {object} map[string]string "Returns token and role"
+// @Failure      400 {object} map[string]string "Invalid request"
+// @Failure      401 {object} map[string]string "Invalid credentials"
+// @Failure      403 {object} map[string]string "Account deactivated"
+// @Router       /login [post]
 func LoginHandler(c *gin.Context) {
 	var req models.LoginRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -55,7 +66,19 @@ func LoginHandler(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"token": tokenString, "role": user.RoleName})
 }
 
-// RegisterUserHandler allows Admin/Manager to create new user accounts.
+// RegisterUserHandler godoc
+// @Summary      Register user
+// @Description  Creates a new user account (Admin or Manager required).
+// @Tags         Users
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        request body models.RegisterRequest true "User Registration Details"
+// @Success      201 {object} map[string]string "User created"
+// @Failure      400 {object} map[string]string "Invalid request or role"
+// @Failure      401 {object} map[string]string "Unauthorized"
+// @Failure      403 {object} map[string]string "Forbidden role action"
+// @Router       /users [post]
 func RegisterUserHandler(c *gin.Context) {
 	var req models.RegisterRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -103,9 +126,8 @@ func RegisterUserHandler(c *gin.Context) {
 		req.EmployeeID = &empID
 	}
 
-	// RBAC check
 	if callerRole == "Керівник" {
-		// Admin can create any role
+		// Admin can create any user
 	} else if callerRole == "Менеджер" {
 		if targetRoleName != "Механік" && targetRoleName != "Менеджер" {
 			c.JSON(http.StatusForbidden, gin.H{"error": "Managers can only create Manager or Mechanic accounts"})
@@ -130,7 +152,18 @@ func RegisterUserHandler(c *gin.Context) {
 	c.JSON(http.StatusCreated, gin.H{"message": "User created successfully"})
 }
 
-// GetUsersHandler returns all users with pagination.
+// GetUsersHandler godoc
+// @Summary      List users
+// @Description  Returns paginated list of system user accounts.
+// @Tags         Users
+// @Security     BearerAuth
+// @Produce      json
+// @Param        page   query int    false "Page number" default(1)
+// @Param        size   query int    false "Page size"   default(20)
+// @Param        search query string false "Search query by login"
+// @Success      200 {object} models.PaginatedResponse
+// @Failure      500 {object} map[string]string "Internal server error"
+// @Router       /users [get]
 func GetUsersHandler(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	size, _ := strconv.Atoi(c.DefaultQuery("size", "20"))
@@ -151,7 +184,15 @@ func GetUsersHandler(c *gin.Context) {
 	c.JSON(http.StatusOK, resp)
 }
 
-// GetRolesHandler returns all available roles.
+// GetRolesHandler godoc
+// @Summary      List roles
+// @Description  Returns all available user roles.
+// @Tags         Users
+// @Security     BearerAuth
+// @Produce      json
+// @Success      200 {array} models.Role
+// @Failure      500 {object} map[string]string "Internal server error"
+// @Router       /roles [get]
 func GetRolesHandler(c *gin.Context) {
 	roles, err := repository.GetAllRoles()
 	if err != nil {
@@ -161,7 +202,18 @@ func GetRolesHandler(c *gin.Context) {
 	c.JSON(http.StatusOK, roles)
 }
 
-// DeleteUserHandler soft-deletes a user account (Admin only).
+// DeleteUserHandler godoc
+// @Summary      Delete user
+// @Description  Soft-deletes a user account (Admin only).
+// @Tags         Users
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id path int true "User ID"
+// @Success      200 {object} map[string]string "User deleted"
+// @Failure      400 {object} map[string]string "Invalid ID"
+// @Failure      403 {object} map[string]string "Forbidden"
+// @Failure      500 {object} map[string]string "Internal server error"
+// @Router       /users/{id} [delete]
 func DeleteUserHandler(c *gin.Context) {
 	callerRole, exists := c.Get("role_name")
 	if !exists || callerRole != "Керівник" {

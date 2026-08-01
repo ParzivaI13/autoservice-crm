@@ -11,7 +11,23 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// GetOrdersHandler returns orders with pagination, filtering, and sorting.
+// GetOrdersHandler godoc
+// @Summary      List orders
+// @Description  Returns paginated list of work orders with filtering and sorting.
+// @Tags         Orders
+// @Security     BearerAuth
+// @Produce      json
+// @Param        page      query int    false "Page number"             default(1)
+// @Param        size      query int    false "Page size"               default(20)
+// @Param        search    query string false "Search query"
+// @Param        status    query string false "Status filter"           default(Усі)
+// @Param        startDate query string false "Start date (YYYY-MM-DD)"
+// @Param        endDate   query string false "End date (YYYY-MM-DD)"
+// @Param        sortBy    query string false "Sort field (id, total_amount, status, client)"
+// @Param        sortOrder query string false "Sort direction (asc, desc)"
+// @Success      200 {object} models.PaginatedResponse
+// @Failure      500 {object} map[string]string "Internal server error"
+// @Router       /orders [get]
 func GetOrdersHandler(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	size, _ := strconv.Atoi(c.DefaultQuery("size", "20"))
@@ -39,7 +55,18 @@ func GetOrdersHandler(c *gin.Context) {
 	c.JSON(http.StatusOK, resp)
 }
 
-// CreateOrderHandler creates a new service order.
+// CreateOrderHandler godoc
+// @Summary      Create order
+// @Description  Creates a new work order with services and parts.
+// @Tags         Orders
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        request body models.CreateOrderRequest true "Order Details"
+// @Success      201 {object} map[string]interface{} "Order created with ID"
+// @Failure      400 {object} map[string]string "Invalid request data"
+// @Failure      500 {object} map[string]string "Internal server error"
+// @Router       /orders [post]
 func CreateOrderHandler(c *gin.Context) {
 	var req models.CreateOrderRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -61,7 +88,17 @@ func CreateOrderHandler(c *gin.Context) {
 	c.JSON(http.StatusCreated, gin.H{"id": id, "message": "Order created"})
 }
 
-// GetOrderByIdHandler returns full details for a single order.
+// GetOrderByIdHandler godoc
+// @Summary      Get order details
+// @Description  Returns complete information for a specific work order.
+// @Tags         Orders
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id path int true "Order ID"
+// @Success      200 {object} models.OrderDetail
+// @Failure      400 {object} map[string]string "Invalid ID"
+// @Failure      404 {object} map[string]string "Order not found"
+// @Router       /orders/{id} [get]
 func GetOrderByIdHandler(c *gin.Context) {
 	idStr := c.Param("id")
 	id, err := strconv.Atoi(idStr)
@@ -78,7 +115,19 @@ func GetOrderByIdHandler(c *gin.Context) {
 	c.JSON(http.StatusOK, order)
 }
 
-// UpdateOrderHandler updates an existing order.
+// UpdateOrderHandler godoc
+// @Summary      Update order
+// @Description  Updates an existing order's status, services, and parts.
+// @Tags         Orders
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        id      path int                       true "Order ID"
+// @Param        request body models.CreateOrderRequest true "Updated Order Details"
+// @Success      200 {object} map[string]string "Order updated"
+// @Failure      400 {object} map[string]string "Invalid input or ID"
+// @Failure      500 {object} map[string]string "Internal server error"
+// @Router       /orders/{id} [put]
 func UpdateOrderHandler(c *gin.Context) {
 	idStr := c.Param("id")
 	id, err := strconv.Atoi(idStr)
@@ -101,7 +150,17 @@ func UpdateOrderHandler(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Order updated"})
 }
 
-// GetCarHistoryHandler returns order history for a specific car.
+// GetCarHistoryHandler godoc
+// @Summary      Get car order history
+// @Description  Returns order history for a specific car.
+// @Tags         Cars
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id path int true "Car ID"
+// @Success      200 {array} models.OrderListItem
+// @Failure      400 {object} map[string]string "Invalid car ID"
+// @Failure      500 {object} map[string]string "Internal server error"
+// @Router       /cars/{id}/history [get]
 func GetCarHistoryHandler(c *gin.Context) {
 	carIdStr := c.Param("id")
 	carID, err := strconv.Atoi(carIdStr)
